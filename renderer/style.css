@@ -231,6 +231,86 @@ body.settings-open #settings {
 .set-field select:focus {
   border-color: var(--coral);
 }
+/* a label with nothing but text (used above .set-select) sits closer to the
+   control that follows it, matching the 3px gap the other fields use */
+.set-field:has(+ .set-select) {
+  margin-bottom: 0;
+}
+
+/* custom dropdown ("Posição na tela") — a native <select>'s open listbox is
+   drawn by Windows itself and ignores our dark theme (white box, invisible
+   text), so this is a plain button + list styled to match the rest of the panel */
+.set-select {
+  position: relative;
+  margin: 3px 0 8px;
+  -webkit-app-region: no-drag;
+}
+.set-select-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.5px solid var(--hair);
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 5px 8px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: border-color 0.15s;
+}
+.set-select-btn:hover {
+  border-color: rgba(217, 119, 87, 0.5);
+}
+.set-select.open .set-select-btn,
+.set-select-btn:focus-visible {
+  border-color: var(--coral);
+  outline: none;
+}
+.set-select-chev {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  stroke: var(--muted);
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s ease;
+}
+.set-select.open .set-select-chev {
+  transform: rotate(180deg);
+}
+.set-select-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  list-style: none;
+  background: #2a1f19;
+  border: 0.5px solid var(--hair);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.set-select-list[hidden] {
+  display: none;
+}
+.set-select-list li {
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.set-select-list li:hover,
+.set-select-list li.active {
+  background: rgba(217, 119, 87, 0.22);
+}
 /* hide the ugly native number spinners (custom ones below) */
 .set-field input[type="number"]::-webkit-inner-spin-button,
 .set-field input[type="number"]::-webkit-outer-spin-button {

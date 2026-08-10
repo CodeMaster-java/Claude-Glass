@@ -307,6 +307,21 @@
 
         <label class="set-check"><input id="set-autostart" type="checkbox" /> Iniciar com o Windows</label>
         <div class="set-hint set-hint-left">Abre o widget sozinho quando você liga o computador.</div>
+        <label class="set-field" for="set-position-btn">Posição na tela</label>
+        <div class="set-select" id="set-position">
+          <button type="button" class="set-select-btn" id="set-position-btn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="set-position-label">Inferior direita</span>
+            <svg class="set-select-chev" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <ul class="set-select-list" id="set-position-list" role="listbox" hidden>
+            <li role="option" data-value="bottom-right">Inferior direita</li>
+            <li role="option" data-value="bottom-left">Inferior esquerda</li>
+            <li role="option" data-value="top-right">Superior direita</li>
+            <li role="option" data-value="top-left">Superior esquerda</li>
+          </ul>
+        </div>
         <label class="set-check"><input id="set-alerts" type="checkbox" /> Alertas</label>
         <div class="set-hint set-hint-left">Uma notificação quando sua sessão ou uso semanal ultrapassa cada nível.</div>
         <label class="set-field">Limites de alerta (%)

@@ -24,6 +24,7 @@ function loadConfig() {
   const defaults = {
     plan: 'max5x',
     startWithWindows: true,
+    position: 'bottom-right',
     sessionTokenBudget: 630000000,
     weeklyTokenBudget: 3450000000,
     weeklyAnchorIso: null,
@@ -69,17 +70,25 @@ function checkAlerts(config, d) {
   }
 }
 
+const MARGIN = 20
+function cornerPosition(width, height, position) {
+  const { workAreaSize } = screen.getPrimaryDisplay()
+  const x = position === 'bottom-left' || position === 'top-left' ? MARGIN : workAreaSize.width - width - MARGIN
+  const y = position === 'top-left' || position === 'top-right' ? MARGIN : workAreaSize.height - height - MARGIN
+  return { x, y }
+}
+
 function createWindow() {
   config = loadConfig()
-  const { workAreaSize } = screen.getPrimaryDisplay()
   const W = 290
   const H = 580
+  const { x, y } = cornerPosition(W, H, config.position)
 
   win = new BrowserWindow({
     width: W,
     height: H,
-    x: workAreaSize.width - W - 20,
-    y: workAreaSize.height - H - 20,
+    x,
+    y,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -124,8 +133,8 @@ ipcMain.on('resize', (_e, w, h) => {
   const width = Math.max(280, Math.round(w))
   const height = Math.max(200, Math.round(h))
   win.setContentSize(width, height)
-  const { workAreaSize } = screen.getPrimaryDisplay()
-  win.setPosition(workAreaSize.width - width - 20, workAreaSize.height - height - 20)
+  const { x, y } = cornerPosition(width, height, config.position)
+  win.setPosition(x, y)
 })
 
 ipcMain.on('open-usage', () => shell.openExternal('https://claude.ai/settings/usage'))
@@ -220,7 +229,12 @@ ipcMain.on('save-config', (_e, patch) => {
   } catch {}
   config = loadConfig()
   armed.clear()
-  if (win && !win.isDestroyed()) win.webContents.send('config', config)
+  if (win && !win.isDestroyed()) {
+    win.webContents.send('config', config)
+    const [width, height] = win.getContentSize()
+    const { x, y } = cornerPosition(width, height, config.position)
+    win.setPosition(x, y)
+  }
   applyAutoStart()
 })
 

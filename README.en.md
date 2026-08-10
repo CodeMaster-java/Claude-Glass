@@ -108,6 +108,7 @@ Open with the gear ⚙.
 | Option | What it does |
 |---|---|
 | Iniciar com o Windows | Launches the widget at startup. On by default. |
+| Posição na tela | Which corner the widget docks to: bottom-right (default), bottom-left, top-right or top-left |
 | Alertas | Notification when the session or week crosses each threshold |
 | Limites de alerta (%) | The two levels that trigger a notification |
 | Pegar fogo em (%) | Usage level at which the pet catches fire |

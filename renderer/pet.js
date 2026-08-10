@@ -647,9 +647,54 @@ el('acc-logout').addEventListener('click', () => window.api.authLogout())
 // settings panel
 // snapshot of the editable fields, to tell whether there are unsaved changes
 let settingsBaseline = null
+// custom dropdown for "Posição na tela" — a native <select>'s open listbox is
+// drawn by Windows itself and ignores our dark theme (white box, invisible
+// text), so this is a plain button + list styled like the rest of the panel.
+const POSITION_LABELS = {
+  'bottom-right': 'Inferior direita',
+  'bottom-left': 'Inferior esquerda',
+  'top-right': 'Superior direita',
+  'top-left': 'Superior esquerda',
+}
+function getPositionValue() {
+  return el('set-position-btn').dataset.value || 'bottom-right'
+}
+function setPositionValue(v) {
+  const value = POSITION_LABELS[v] ? v : 'bottom-right'
+  el('set-position-btn').dataset.value = value
+  el('set-position-label').textContent = POSITION_LABELS[value]
+  for (const li of el('set-position-list').children) {
+    li.classList.toggle('active', li.dataset.value === value)
+  }
+}
+function closePositionDropdown() {
+  el('set-position').classList.remove('open')
+  el('set-position-list').hidden = true
+  el('set-position-btn').setAttribute('aria-expanded', 'false')
+}
+el('set-position-btn').addEventListener('click', () => {
+  const open = el('set-position').classList.toggle('open')
+  el('set-position-list').hidden = !open
+  el('set-position-btn').setAttribute('aria-expanded', String(open))
+})
+el('set-position-list').addEventListener('click', (e) => {
+  const li = e.target.closest('li')
+  if (!li) return
+  setPositionValue(li.dataset.value)
+  closePositionDropdown()
+  refreshSaveDirty()
+})
+document.addEventListener('click', (e) => {
+  if (!el('set-position').contains(e.target)) closePositionDropdown()
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePositionDropdown()
+})
+
 function snapshotSettings() {
   return JSON.stringify({
     autostart: el('set-autostart').checked,
+    position: getPositionValue(),
     alerts: el('set-alerts').checked,
     t1: el('set-t1').value,
     t2: el('set-t2').value,
@@ -667,6 +712,7 @@ function clearSaveDirty() {
 function populateSettings() {
   const c = currentConfig || {}
   el('set-autostart').checked = c.startWithWindows !== false
+  setPositionValue(c.position || 'bottom-right')
   el('set-alerts').checked = c.alerts !== false
   const th = c.alertThresholds || [80, 95]
   el('set-t1').value = th[0] != null ? th[0] : 80
@@ -709,6 +755,7 @@ el('set-save').addEventListener('click', () => {
   const fire = num('set-fire')
   window.api.saveConfig({
     startWithWindows: el('set-autostart').checked,
+    position: getPositionValue(),
     alerts: el('set-alerts').checked,
     alertThresholds: [num('set-t1'), num('set-t2')]
       .filter((n) => n >= 1 && n <= 100)

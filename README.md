@@ -105,6 +105,7 @@ Abra pela engrenagem ⚙.
 | Opção | O que faz |
 |---|---|
 | Iniciar com o Windows | Abre o widget sozinho ao ligar o computador. Ligado por padrão. |
+| Posição na tela | Em qual canto o widget fica: inferior direita (padrão), inferior esquerda, superior direita ou superior esquerda |
 | Alertas | Notificação quando a sessão ou a semana passa de cada limiar |
 | Limites de alerta (%) | Os dois níveis que disparam notificação |
 | Pegar fogo em (%) | A partir de quanto o pet pega fogo |
