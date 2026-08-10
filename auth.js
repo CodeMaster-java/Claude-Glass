@@ -3,6 +3,7 @@ const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
+const { execFileSync } = require('node:child_process')
 
 const CLIENT_ID = '9d1c250a-e61b-44d9-88ed-5944d1962f5e'
 const REDIRECT = 'https://platform.claude.com/oauth/code/callback'
@@ -35,11 +36,25 @@ function load() {
   }
   return tokens
 }
+// `mode: 0o600` below is a no-op on Windows (Node only toggles the read-only
+// attribute there, it doesn't create an ACL) — every process running as the
+// same user can still read the file. `icacls` strips inherited permissions
+// and grants access to the current user only, closing that gap.
+function lockDownWindows(filePath) {
+  if (process.platform !== 'win32') return
+  try {
+    execFileSync('icacls', [filePath, '/inheritance:r', '/grant:r', `${os.userInfo().username}:F`], {
+      stdio: 'ignore',
+    })
+  } catch {}
+}
+
 function save(t) {
   tokens = t
   try {
     fs.mkdirSync(path.dirname(TOKEN_PATH), { recursive: true })
     fs.writeFileSync(TOKEN_PATH, JSON.stringify(t, null, 2), { mode: 0o600 })
+    lockDownWindows(TOKEN_PATH)
   } catch {}
 }
 function clear() {

@@ -79,9 +79,10 @@ Read this before connecting. It's deliberately blunt.
 
 **What you should know**
 
-- **File permissions don't protect it on Windows.** The code writes the token
-  with `mode: 0o600`, but on Windows Node only flips the read-only attribute —
-  it creates no ACL. Any process running as your user can read it.
+- **File permissions are backed by an ACL on Windows.** `mode: 0o600` alone
+  does nothing there — Node only flips the read-only attribute, it creates no
+  ACL. Right after writing the file, the app also runs `icacls` to strip
+  inherited permissions and restrict access to your user account only.
 - **The token can do more than this app uses.** The requested scope is
   `org:create_api_key user:profile user:inference`. The widget only reads your
   profile, but the stored token authorizes **creating an API key on your

@@ -77,9 +77,11 @@ Leia esta seção antes de conectar a conta. Ela é intencionalmente direta.
 
 **O que você precisa saber**
 
-- **A permissão de arquivo não protege no Windows.** O código grava o token com
-  `mode: 0o600`, mas no Windows o Node só ajusta o atributo somente-leitura —
-  não cria ACL. Qualquer processo rodando com o seu usuário consegue ler.
+- **A permissão de arquivo é reforçada com ACL no Windows.** `mode: 0o600` por
+  si só não protege nada aí — o Node só ajusta o atributo somente-leitura, sem
+  criar ACL. Por isso, logo depois de gravar, o app roda `icacls` pra remover
+  as permissões herdadas e deixar o arquivo acessível só pela sua conta de
+  usuário.
 - **O token pode mais do que este app usa.** O escopo pedido é
   `org:create_api_key user:profile user:inference`. O widget só lê o perfil, mas
   o token guardado autoriza **criar uma API key na sua organização**. Se o
