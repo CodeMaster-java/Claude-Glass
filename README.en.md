@@ -21,8 +21,10 @@ Claude Code's local logs and shows:
 - a pet that sleeps when you stop, works when Claude works, and catches fire
   when usage crosses a threshold you choose
 
-Windows 10/11. Requires [Claude Code](https://claude.com/claude-code) — that's
-where the data comes from.
+Windows 10/11 is the tested platform. Experimental support for macOS and Linux
+(packaging + auto-start) exists too — see [Known limitations](#known-limitations).
+Requires [Claude Code](https://claude.com/claude-code) — that's where the data
+comes from.
 
 ## Installation
 
@@ -47,10 +49,13 @@ npm start
 To build your own executable:
 
 ```bash
-npm run dist:win
+npm run dist:win     # Windows — .zip in dist/
+npm run dist:mac     # macOS — .zip in dist/ (experimental, not production-tested)
+npm run dist:linux   # Linux — AppImage in dist/ (experimental, not production-tested)
 ```
 
-Output lands in `dist/win-unpacked/Claude Glass.exe`, plus a `.zip` in `dist/`.
+On Windows, output lands in `dist/win-unpacked/Claude Glass.exe`, plus a
+`.zip` in `dist/`.
 
 ## Connecting your account (optional)
 
@@ -137,11 +142,16 @@ endpoint instead of the estimated budgets.
 
 ## Known limitations
 
-- **Windows only.** Packaging and auto-start are platform-specific.
+- **Thoroughly tested on Windows only.** macOS and Linux have packaging
+  (`dist:mac`, `dist:linux`) and auto-start (via `setLoginItemSettings` on
+  macOS, via a `.desktop` file in `~/.config/autostart` on Linux), but that
+  hasn't been validated on real macOS/Linux hardware — code-reviewed only. If
+  you try it there and hit an issue, a bug report or PR is welcome.
 - **The percentage without login is an estimate.** See the security section.
 - **The 5-hour window is inferred**, not read from the API — it can drift from
   the official dashboard by a few minutes.
-- **The executable is unsigned**, so SmartScreen complains on first run.
+- **The executable is unsigned**, so SmartScreen (Windows) or Gatekeeper
+  (macOS) complain on first run.
 
 ## Development
 

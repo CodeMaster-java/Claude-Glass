@@ -229,11 +229,38 @@ ipcMain.on('quit', () => app.quit())
 // Respeita a escolha da pessoa em vez de re-registrar a cada abertura.
 // Padrao ligado (config.startWithWindows), mas desmarcar realmente desliga.
 function applyAutoStart() {
-  if (!app.isPackaged) return // em dev nao mexe na inicializacao do Windows
-  app.setLoginItemSettings({
-    openAtLogin: config.startWithWindows !== false,
-    openAsHidden: false,
-  })
+  if (!app.isPackaged) return // em dev nao mexe na inicializacao do sistema
+  const enabled = config.startWithWindows !== false
+  // setLoginItemSettings only works on Windows/macOS — Linux has no such
+  // API, so autostart there is a hand-written XDG .desktop entry instead.
+  if (process.platform === 'linux') {
+    applyLinuxAutoStart(enabled)
+    return
+  }
+  app.setLoginItemSettings({ openAtLogin: enabled, openAsHidden: false })
+}
+
+const LINUX_AUTOSTART_DESKTOP = path.join(os.homedir(), '.config', 'autostart', 'claude-glass.desktop')
+function applyLinuxAutoStart(enabled) {
+  try {
+    if (!enabled) {
+      fs.rmSync(LINUX_AUTOSTART_DESKTOP, { force: true })
+      return
+    }
+    fs.mkdirSync(path.dirname(LINUX_AUTOSTART_DESKTOP), { recursive: true })
+    // AppImage launches run through a temp mount; APPIMAGE holds the real
+    // path to the .AppImage file itself, which is what should be re-run.
+    const exec = process.env.APPIMAGE || process.execPath
+    const entry = [
+      '[Desktop Entry]',
+      'Type=Application',
+      'Name=Claude Glass',
+      `Exec="${exec}"`,
+      'X-GNOME-Autostart-enabled=true',
+      '',
+    ].join('\n')
+    fs.writeFileSync(LINUX_AUTOSTART_DESKTOP, entry)
+  } catch {}
 }
 
 app.whenReady().then(() => {

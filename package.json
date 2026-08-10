@@ -1,14 +1,16 @@
 {
   "name": "claude-glass",
   "version": "1.0.0",
-  "description": "Glassmorphism desktop widget for monitoring Claude usage on Windows",
+  "description": "Glassmorphism desktop widget for monitoring Claude usage",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "npm run test:parity && npm run test:smoke",
     "test:parity": "node test/bridge-parity.js",
     "test:smoke": "node test/smoke/run.js",
-    "dist:win": "npx electron-builder --win zip"
+    "dist:win": "npx electron-builder --win zip",
+    "dist:mac": "npx electron-builder --mac zip",
+    "dist:linux": "npx electron-builder --linux AppImage"
   },
   "author": "Vitória Silva — Data System",
   "license": "MIT",
@@ -32,6 +34,14 @@
     ],
     "win": {
       "target": "zip"
+    },
+    "mac": {
+      "target": "zip",
+      "category": "public.app-category.utilities"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
     }
   }
 }

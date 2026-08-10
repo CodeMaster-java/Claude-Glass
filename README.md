@@ -18,8 +18,10 @@ locais do Claude Code e mostra:
 - um pet que dorme quando você para, trabalha quando o Claude trabalha e pega
   fogo quando o consumo passa do limiar que você definir
 
-Windows 10/11. Requer o [Claude Code](https://claude.com/claude-code)
-instalado — é de onde vêm os dados.
+Windows 10/11 é a plataforma testada. Há suporte experimental a macOS e Linux
+(empacotamento + auto-início) — ver [Limitações conhecidas](#limitações-conhecidas).
+Requer o [Claude Code](https://claude.com/claude-code) instalado — é de onde
+vêm os dados.
 
 ## Instalação
 
@@ -44,10 +46,13 @@ npm start
 Para gerar seu próprio executável:
 
 ```bash
-npm run dist:win
+npm run dist:win     # Windows — .zip em dist/
+npm run dist:mac     # macOS — .zip em dist/ (experimental, não testado em produção)
+npm run dist:linux   # Linux — AppImage em dist/ (experimental, não testado em produção)
 ```
 
-O resultado sai em `dist/win-unpacked/Claude Glass.exe` e um `.zip` em `dist/`.
+No Windows, o resultado sai em `dist/win-unpacked/Claude Glass.exe` e um `.zip`
+em `dist/`.
 
 ## Conectar a conta (opcional)
 
@@ -133,12 +138,17 @@ vez dos orçamentos estimados.
 
 ## Limitações conhecidas
 
-- **Só Windows.** O empacotamento e o auto-início são específicos da plataforma.
+- **Testado a fundo só no Windows.** macOS e Linux têm empacotamento
+  (`dist:mac`, `dist:linux`) e auto-início (via `setLoginItemSettings` no
+  macOS, via arquivo `.desktop` em `~/.config/autostart` no Linux), mas isso
+  não foi validado em máquina real dessas plataformas — só revisado por
+  código. Se você testar em macOS/Linux e achar problema, um issue ou PR é
+  bem-vindo.
 - **A % sem login é estimativa.** Ver a seção de segurança.
 - **A janela de 5h é inferida**, não lida da API — pode divergir do painel
   oficial em alguns minutos.
-- **O executável não é assinado**, então o SmartScreen reclama na primeira
-  execução.
+- **O executável não é assinado**, então o SmartScreen (Windows) ou o
+  Gatekeeper (macOS) reclamam na primeira execução.
 
 ## Desenvolvimento
 
