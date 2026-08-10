@@ -15,8 +15,11 @@ locais do Claude Code e mostra:
 - quantos tokens você gastou na sessão de 5h e nos últimos 7 dias
 - quanto do seu limite isso representa (em %, quando você conecta a conta)
 - consumo por modelo nos últimos 7 dias e um mapa dos últimos 30 dias
-- um pet que dorme quando você para, trabalha quando o Claude trabalha e pega
-  fogo quando o consumo passa do limiar que você definir
+- se, no ritmo atual, você vai estourar a sessão antes dela resetar — e quanto
+  tempo falta pra isso, não só o quanto já foi usado
+- um pet que dorme quando você para, trabalha quando o Claude trabalha, pega
+  fogo quando o consumo passa do limiar que você definir, e pisca um ⚡ quando
+  o ritmo atual aponta pra estouro antes do reset
 
 Windows 10/11. Requer o [Claude Code](https://claude.com/claude-code)
 instalado — é de onde vêm os dados.
@@ -131,6 +134,15 @@ editando, rodando comando, planejando) — é isso que muda a animação do pet.
 Quando você conecta a conta, a % passa a vir do endpoint de uso da Anthropic em
 vez dos orçamentos estimados.
 
+**Previsão de estouro:** o widget já sabe seus tokens/min (média dos últimos 5
+minutos) e o tempo até o reset da sessão. Com isso, projeta se o ritmo atual
+te leva a 100% antes ou depois do reset — e mostra isso na hora, em vez de só
+avisar quando você já bateu 80%/95%. Quando conectado, a proporção
+"tokens por ponto percentual" é calibrada com a sua % real da API (mais
+precisa que o orçamento estimado sozinho); sem conta conectada, usa só os
+números locais estimados. Em qualquer um dos dois casos é uma projeção, não
+um número oficial — trate como um alerta antecipado, não como garantia.
+
 ## Limitações conhecidas
 
 - **Só Windows.** O empacotamento e o auto-início são específicos da plataforma.
@@ -144,7 +156,7 @@ vez dos orçamentos estimados.
 
 ```bash
 npm start          # roda em modo dev
-npm test           # paridade da bridge + smoke test de cliques
+npm test           # paridade da bridge + previsão de estouro + smoke test de cliques
 npm run dist:win   # empacota
 ```
 

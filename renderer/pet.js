@@ -162,6 +162,34 @@ function setState(name) {
   b.classList.add(`state-${name}`)
 }
 
+// Burn-rate projection: at the current pace (tokensPerMin — usage.js already
+// smooths this as a 5-minute moving average), will this session hit 100%
+// before it resets? `pct` needs to come from the same "clock" as `resetMs`:
+// the real account % + real reset time when connected, or the local
+// estimated session % + estimated reset otherwise — never mixed, so the
+// derived "tokens per %-point" ratio stays internally consistent. When
+// connected this also means the ratio self-calibrates against the account's
+// real observed %, which tends to be more accurate than the static
+// per-plan budget guess alone. Returns null while there isn't enough signal
+// yet (idle, no active session, or just past a reset with ~0% used).
+function burnProjection(d, liveOn, sessPct, sessReset) {
+  if (!d.active || !d.session.active || !(d.tokensPerMin > 0)) return null
+  const resetMs = liveOn ? sessReset : d.session.resetMs
+  const pct = liveOn ? sessPct : d.session.pct
+  if (resetMs == null || !(pct > 0)) return null
+
+  const tokensPerPercent = d.session.tokens / pct
+  const pctRemaining = Math.max(0, 100 - pct)
+  const tokensToLimit = pctRemaining * tokensPerPercent
+  const minutesToLimit = tokensToLimit / d.tokensPerMin
+
+  return {
+    willOverflow: minutesToLimit * 60000 < resetMs,
+    limitMs: minutesToLimit * 60000,
+    resetMs,
+  }
+}
+
 // coins (Claude "eating" tokens) — arc in, spin, get gulped with a crumb pop
 const W = 86
 const H = 77
@@ -504,6 +532,19 @@ function render(d) {
   el('session-sub').textContent = sessActive
     ? `reset em ${fmtReset(sessReset)} · ${fmtTokens(d.session.tokens)} tokens`
     : 'sem sessão ativa'
+
+  const burn = burnProjection(d, liveOn, sessPct, sessReset)
+  document.body.classList.toggle('burn-warn', !!burn?.willOverflow)
+  const burnEl = el('session-burn')
+  if (burn) {
+    burnEl.hidden = false
+    burnEl.classList.toggle('warn', burn.willOverflow)
+    burnEl.textContent = burn.willOverflow
+      ? `⚡ estoura em ~${fmtReset(burn.limitMs)} · reset em ${fmtReset(burn.resetMs)}`
+      : `ritmo ok até o reset em ${fmtReset(burn.resetMs)}`
+  } else {
+    burnEl.hidden = true
+  }
 
   el('week-pct').textContent = `${Math.round(wkPct)}%`
   const wf = el('week-fill')

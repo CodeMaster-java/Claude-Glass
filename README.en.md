@@ -18,8 +18,11 @@ Claude Code's local logs and shows:
 - how many tokens you've spent in the current 5-hour session and over the last 7 days
 - how much of your limit that represents (as a percentage, once you connect your account)
 - usage per model over 7 days, plus a 30-day heat map
-- a pet that sleeps when you stop, works when Claude works, and catches fire
-  when usage crosses a threshold you choose
+- whether, at your current pace, you'll blow through the session before it
+  resets — and how long you've got, not just how much you've used
+- a pet that sleeps when you stop, works when Claude works, catches fire when
+  usage crosses a threshold you choose, and flashes a ⚡ when the current pace
+  projects an overflow before reset
 
 Windows 10/11. Requires [Claude Code](https://claude.com/claude-code) — that's
 where the data comes from.
@@ -135,6 +138,16 @@ animation.
 Once you connect your account, the percentage comes from Anthropic's usage
 endpoint instead of the estimated budgets.
 
+**Overflow projection:** the widget already knows your tokens/min (a 5-minute
+moving average) and the time left until the session resets. From those it
+projects whether your current pace lands you at 100% before or after the
+reset — surfaced immediately, instead of only warning once you've already
+crossed 80%/95%. When connected, the "tokens per percentage point" ratio is
+calibrated against your real API percentage (more accurate than the
+estimated budget alone); without a connected account it falls back to the
+local estimated numbers. Either way it's a projection, not an official
+figure — treat it as an early heads-up, not a guarantee.
+
 ## Known limitations
 
 - **Windows only.** Packaging and auto-start are platform-specific.
@@ -147,7 +160,7 @@ endpoint instead of the estimated budgets.
 
 ```bash
 npm start          # dev mode
-npm test           # bridge parity + click smoke test
+npm test           # bridge parity + overflow projection + click smoke test
 npm run dist:win   # package
 ```
 
