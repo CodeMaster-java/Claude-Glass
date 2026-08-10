@@ -144,7 +144,7 @@ vez dos orçamentos estimados.
 
 ```bash
 npm start          # roda em modo dev
-npm test           # paridade da bridge + smoke test de cliques
+npm test           # paridade da bridge + parsing incremental + smoke test de cliques
 npm run dist:win   # empacota
 ```
 
@@ -159,6 +159,11 @@ npm run dist:win   # empacota
 O `npm test` inclui um teste de paridade entre `preload.js` e o renderer. Ele
 existe porque um método faltando na bridge derruba o `pet.js` inteiro no
 primeiro uso e mata todos os botões de uma vez — sem erro visível na tela.
+
+Inclui também um teste do parsing incremental em `usage.js`: sessões `.jsonl`
+só crescem por append, então o app relê apenas os bytes novos a cada
+atualização em vez do arquivo inteiro — em sessões grandes (dezenas de MB)
+isso evita travar o processo principal a cada poucos segundos.
 
 ## Licença
 

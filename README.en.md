@@ -147,7 +147,7 @@ endpoint instead of the estimated budgets.
 
 ```bash
 npm start          # dev mode
-npm test           # bridge parity + click smoke test
+npm test           # bridge parity + incremental parsing + click smoke test
 npm run dist:win   # package
 ```
 
@@ -162,6 +162,11 @@ npm run dist:win   # package
 `npm test` includes a parity check between `preload.js` and the renderer. It
 exists because a single missing bridge method takes down all of `pet.js` on
 first use and kills every button at once — with no visible error on screen.
+
+It also covers incremental parsing in `usage.js`: `.jsonl` sessions only ever
+grow by appending, so the app re-reads just the new bytes on each update
+instead of the whole file — on large sessions (tens of MB) that avoids
+blocking the main process every few seconds.
 
 ## License
 

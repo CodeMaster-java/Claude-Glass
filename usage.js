@@ -61,38 +61,71 @@ function walkJsonl(dir, out, cutoffMs) {
   }
 }
 
+function parseLine(line, out) {
+  let obj
+  try {
+    obj = JSON.parse(line)
+  } catch {
+    return
+  }
+  if (obj.type !== 'assistant' || !obj.message || !obj.message.usage) return
+  if (obj.message.model === '<synthetic>') return // Claude Code internal messages
+  const ts = Date.parse(obj.timestamp || obj.message?.timestamp || 0)
+  if (!ts) return
+  out.push({
+    ts,
+    model: obj.message.model,
+    tokens: tokensOf({ usage: obj.message.usage }),
+    key: `${obj.message.id || ''}:${obj.requestId || obj.uuid || ''}`,
+  })
+}
+
+// .jsonl session logs only ever grow by appending lines, and a live session
+// can reach tens of MB. Re-reading + re-parsing the whole file on every poll
+// tick (every few seconds, for as long as that session stays "active") used
+// to cost hundreds of ms of synchronous main-process blocking per tick on a
+// large log. This instead remembers how far it read last time and only reads
+// the bytes appended since — the growing part, not the whole file.
 function parseFile(full, st) {
   const cached = fileCache.get(full)
   if (cached && cached.mtimeMs === st.mtimeMs && cached.size === st.size) {
     return cached.entries
   }
-  const entries = []
-  let raw
-  try {
-    raw = fs.readFileSync(full, 'utf8')
-  } catch {
-    return entries
-  }
-  for (const line of raw.split('\n')) {
-    if (!line) continue
-    let obj
+  // file got smaller than what's cached -> it was truncated/replaced, not
+  // just appended to (log rotation, manual edit) -> re-parse from scratch
+  const stale = !cached || st.size < cached.size
+  const entries = stale ? [] : cached.entries
+  const startOffset = stale ? 0 : cached.readOffset
+  const growth = st.size - startOffset
+
+  let readOffset = startOffset
+  if (growth > 0) {
+    let fd
     try {
-      obj = JSON.parse(line)
+      fd = fs.openSync(full, 'r')
     } catch {
-      continue
+      return entries
     }
-    if (obj.type !== 'assistant' || !obj.message || !obj.message.usage) continue
-    if (obj.message.model === '<synthetic>') continue // Claude Code internal messages
-    const ts = Date.parse(obj.timestamp || obj.message?.timestamp || 0)
-    if (!ts) continue
-    entries.push({
-      ts,
-      model: obj.message.model,
-      tokens: tokensOf({ usage: obj.message.usage }),
-      key: `${obj.message.id || ''}:${obj.requestId || obj.uuid || ''}`,
-    })
+    const buf = Buffer.alloc(growth)
+    let bytesRead = 0
+    try {
+      bytesRead = fs.readSync(fd, buf, 0, growth, startOffset)
+    } catch {
+      bytesRead = 0
+    }
+    fs.closeSync(fd)
+    const chunk = buf.toString('utf8', 0, bytesRead)
+    // the last line may still be mid-write (no trailing \n yet) — leave it
+    // unconsumed so the next read picks it up complete, from the same offset
+    const lastNewline = chunk.lastIndexOf('\n')
+    if (lastNewline !== -1) {
+      for (const line of chunk.slice(0, lastNewline).split('\n')) {
+        if (line) parseLine(line, entries)
+      }
+      readOffset = startOffset + lastNewline + 1
+    }
   }
-  fileCache.set(full, { mtimeMs: st.mtimeMs, size: st.size, entries })
+  fileCache.set(full, { mtimeMs: st.mtimeMs, size: st.size, entries, readOffset })
   return entries
 }
 
